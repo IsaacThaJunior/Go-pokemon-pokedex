@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/isaathajunior/pokedex/internal/pokeapi"
 )
@@ -50,7 +51,10 @@ func main() {
 	// This is a placeholder for the main function.
 	scanner := bufio.NewScanner(os.Stdin)
 	cfg := &config{
-		pokeapiClient: pokeapi.NewClient(),
+		pokeapiClient: pokeapi.NewClient(
+			10*time.Second,
+			5*time.Second,
+		),
 	}
 
 	for {
