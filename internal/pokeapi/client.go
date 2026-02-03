@@ -101,3 +101,41 @@ func (c *Client) GetLocationByName(name string) (LocationResponse, error) {
 
 	return result, nil
 }
+
+func (c *Client) GetPokemonByName(name string) (PokemonDeets, error) {
+	url := fmt.Sprintf("https://pokeapi.co/api/v2/pokemon/%s", name)
+
+	// TODO:Check cache first
+	if data, ok := c.cache.Get(url); ok {
+		pokemonResp := PokemonDeets{}
+		if err := json.Unmarshal(data, &pokemonResp); err != nil {
+			return PokemonDeets{}, err
+		}
+		return pokemonResp, nil
+	}
+
+	res, err := c.httpClient.Get(url)
+	if err != nil {
+		return PokemonDeets{}, err
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode != http.StatusOK {
+		return PokemonDeets{}, fmt.Errorf("Unexpected status code: %d", res.StatusCode)
+	}
+
+	data, err := io.ReadAll(res.Body)
+	if err != nil {
+		return PokemonDeets{}, err
+	}
+
+	// TODO: Store in cache
+	c.cache.Add(url, data)
+
+	var result PokemonDeets
+	if err := json.Unmarshal(data, &result); err != nil {
+		return PokemonDeets{}, err
+	}
+
+	return result, nil
+}

@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/isaathajunior/pokedex/internal/pokeapi"
@@ -20,6 +19,7 @@ type config struct {
 	nextLocationURL     *string
 	previousLocationURL *string
 	pokeapiClient       *pokeapi.Client
+	pokedex             map[string]pokeapi.PokemonDeets
 }
 
 func getCommands() map[string]cliCommand {
@@ -50,6 +50,12 @@ func getCommands() map[string]cliCommand {
 			description: "Explore a specific location by its Name",
 			execute:     commandExplore,
 		},
+
+		"catch": {
+			name:        "catch",
+			description: "Takes the name of a Pokemon as argument and simulates catching it",
+			execute:     commandCatch,
+		},
 	}
 }
 
@@ -59,8 +65,9 @@ func main() {
 	cfg := &config{
 		pokeapiClient: pokeapi.NewClient(
 			10*time.Second,
-			5*time.Second,
+			1*time.Hour,
 		),
+		pokedex: make(map[string]pokeapi.PokemonDeets),
 	}
 
 	for {
@@ -68,15 +75,14 @@ func main() {
 		scanned := scanner.Scan()
 
 		if scanned {
-			userText := scanner.Text()
-			newOne := strings.Fields(userText)
+			userText := cleanInput(scanner.Text())
 
-			if command, ok := getCommands()[newOne[0]]; !ok {
+			if command, ok := getCommands()[userText[0]]; !ok {
 				fmt.Println("Unknown command:", userText)
 			} else {
 				var arg string
-				if len(newOne) > 1 {
-					arg = newOne[1]
+				if len(userText) > 1 {
+					arg = userText[1]
 				}
 				err := command.execute(cfg, arg)
 				if err != nil {

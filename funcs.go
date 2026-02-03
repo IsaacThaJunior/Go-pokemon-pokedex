@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math/rand"
 	"os"
 	"strings"
 )
@@ -84,4 +85,37 @@ func commandExplore(cfg *config, name string) error {
 	}
 
 	return nil
+}
+
+func commandCatch(cfg *config, name string) error {
+
+	if name == "" {
+		return fmt.Errorf("pokemon name is required")
+	}
+
+	pokemon, err := cfg.pokeapiClient.GetPokemonByName(name)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Throwing a Pokeball at %v...\n", name)
+
+	chance := rand.Intn(101)
+	if chance > calcDifficulty(pokemon.BaseExperience) {
+		fmt.Printf("Congratulations! You caught %v!\n", pokemon.Name)
+		cfg.pokedex[pokemon.Name] = pokemon
+	} else {
+		fmt.Printf("Oh no! %v escaped!\n", pokemon.Name)
+	}
+	return nil
+}
+
+func calcDifficulty(baseXp int) int {
+	difficulty := baseXp / 3
+
+	if difficulty > 70 {
+		return 70
+	}
+
+	return difficulty
 }
