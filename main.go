@@ -56,6 +56,18 @@ func getCommands() map[string]cliCommand {
 			description: "Takes the name of a Pokemon as argument and simulates catching it",
 			execute:     commandCatch,
 		},
+
+		"inspect": {
+			name:        "inspect",
+			description: "Prints the name, height, stats and type of the Pokemon",
+			execute:     commandExec,
+		},
+
+		"pokedex": {
+			name:        "pokedex",
+			description: "Lists all the Pokemon you've caught so far",
+			execute:     commandPokedex,
+		},
 	}
 }
 

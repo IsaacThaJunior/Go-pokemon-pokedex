@@ -119,3 +119,42 @@ func calcDifficulty(baseXp int) int {
 
 	return difficulty
 }
+
+func commandExec(cfg *config, name string) error {
+	if name == "" {
+		return fmt.Errorf("pokemon name is required")
+	}
+
+	pokemon, ok := cfg.pokedex[name]
+	if !ok {
+		return fmt.Errorf("pokemon %s is not in your Pokedex", name)
+	}
+
+	fmt.Println("Name:", pokemon.Name)
+	fmt.Println("Height:", pokemon.Height)
+	fmt.Println("Weight:", pokemon.Weight)
+	fmt.Println("Stats:")
+	for _, stat := range pokemon.Stats {
+		fmt.Printf("  -%s: %v\n", stat.Stat.Name, stat.BaseStat)
+	}
+	fmt.Println("Types:")
+	for _, typeInfo := range pokemon.Types {
+		fmt.Println("  -", typeInfo.Type.Name)
+	}
+
+	return nil
+}
+
+func commandPokedex(cfg *config, name string) error {
+
+	if len(cfg.pokedex) == 0 {
+		fmt.Println("You haven't caught any Pokemon yet.")
+		return nil
+	}
+	fmt.Println("Your Pokedex:")
+	for _, pokemon := range cfg.pokedex {
+
+		fmt.Println("- " + pokemon.Name)
+	}
+	return nil
+}
