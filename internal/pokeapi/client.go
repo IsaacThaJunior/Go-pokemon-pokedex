@@ -67,3 +67,37 @@ func (c *Client) ListLocation(pageURL *string) (LocationAreaListResponse, error)
 
 	return result, nil
 }
+
+func (c *Client) GetLocationByName(name string) (LocationResponse, error) {
+	url := fmt.Sprintf("%s/%s", baseURL, name)
+
+	if data, ok := c.cache.Get(url); ok {
+		locationResp := LocationResponse{}
+		if err := json.Unmarshal(data, &locationResp); err != nil {
+			return LocationResponse{}, err
+		}
+		return locationResp, nil
+	}
+	resp, err := c.httpClient.Get(url)
+	if err != nil {
+		return LocationResponse{}, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return LocationResponse{}, fmt.Errorf("Unexpected status code: %d", resp.StatusCode)
+	}
+
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return LocationResponse{}, err
+	}
+
+	c.cache.Add(url, data)
+
+	var result LocationResponse
+	if err := json.Unmarshal(data, &result); err != nil {
+		return LocationResponse{}, err
+	}
+
+	return result, nil
+}

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/isaathajunior/pokedex/internal/pokeapi"
@@ -12,7 +13,7 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	execute     func(*config) error
+	execute     func(*config, string) error
 }
 
 type config struct {
@@ -44,6 +45,11 @@ func getCommands() map[string]cliCommand {
 			description: "Displays the previous list of locations from the PokeAPI",
 			execute:     commandMapb,
 		},
+		"explore": {
+			name:        "explore",
+			description: "Explore a specific location by its Name",
+			execute:     commandExplore,
+		},
 	}
 }
 
@@ -63,11 +69,16 @@ func main() {
 
 		if scanned {
 			userText := scanner.Text()
+			newOne := strings.Fields(userText)
 
-			if command, ok := getCommands()[userText]; !ok {
+			if command, ok := getCommands()[newOne[0]]; !ok {
 				fmt.Println("Unknown command:", userText)
 			} else {
-				err := command.execute(cfg)
+				var arg string
+				if len(newOne) > 1 {
+					arg = newOne[1]
+				}
+				err := command.execute(cfg, arg)
 				if err != nil {
 					fmt.Println(err)
 				}

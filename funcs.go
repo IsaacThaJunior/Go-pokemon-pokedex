@@ -16,13 +16,13 @@ func cleanInput(input string) []string {
 	return result
 }
 
-func commandExit(cfg *config) error {
+func commandExit(cfg *config, name string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(cfg *config) error {
+func commandHelp(cfg *config, name string) error {
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")
 
@@ -32,7 +32,7 @@ func commandHelp(cfg *config) error {
 	return nil
 }
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, name string) error {
 	locationRes, err := cfg.pokeapiClient.ListLocation(cfg.nextLocationURL)
 	if err != nil {
 		return err
@@ -47,7 +47,7 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, name string) error {
 	if cfg.previousLocationURL == nil {
 		fmt.Println("you're on the first page")
 		return nil
@@ -63,6 +63,24 @@ func commandMapb(cfg *config) error {
 
 	for _, location := range locationRes.Results {
 		fmt.Println(location.Name)
+	}
+
+	return nil
+}
+
+func commandExplore(cfg *config, name string) error {
+	if name == "" {
+		return fmt.Errorf("location name is required")
+	}
+
+	pokemon, err := cfg.pokeapiClient.GetLocationByName(name)
+
+	if err != nil {
+		return err
+	}
+
+	for _, encounter := range pokemon.PokemonEncounters {
+		fmt.Println(encounter.Pokemon.Name)
 	}
 
 	return nil

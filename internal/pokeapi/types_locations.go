@@ -11,3 +11,11 @@ type LocationAreaListResponse struct {
 	Previous *string              `json:"previous"`
 	Results  []LocationAreaResult `json:"results"`
 }
+
+type LocationResponse struct {
+	PokemonEncounters []struct {
+		Pokemon struct {
+			Name string `json:"name"`
+		} `json:"pokemon"`
+	} `json:"pokemon_encounters"`
+}
