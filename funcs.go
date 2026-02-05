@@ -5,7 +5,71 @@ import (
 	"math/rand"
 	"os"
 	"strings"
+
+	"github.com/isaathajunior/pokedex/internal/pokeapi"
 )
+
+type cliCommand struct {
+	name        string
+	description string
+	execute     func(*config, string) error
+}
+
+type config struct {
+	nextLocationURL     *string
+	previousLocationURL *string
+	pokeapiClient       *pokeapi.Client
+	pokedex             map[string]pokeapi.PokemonDeets
+}
+
+func getCommands() map[string]cliCommand {
+	return map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			execute:     commandExit,
+		},
+		"help": {
+			name:        "help",
+			description: "Displays a help message",
+			execute:     commandHelp,
+		},
+		"map": {
+			name:        "map",
+			description: "Displays a list of locations from the PokeAPI",
+			execute:     commandMap,
+		},
+
+		"mapb": {
+			name:        "mapb",
+			description: "Displays the previous list of locations from the PokeAPI",
+			execute:     commandMapb,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Explore a specific location by its Name",
+			execute:     commandExplore,
+		},
+
+		"catch": {
+			name:        "catch",
+			description: "Takes the name of a Pokemon as argument and simulates catching it",
+			execute:     commandCatch,
+		},
+
+		"inspect": {
+			name:        "inspect",
+			description: "Prints the name, height, stats and type of the Pokemon",
+			execute:     commandExec,
+		},
+
+		"pokedex": {
+			name:        "pokedex",
+			description: "Lists all the Pokemon you've caught so far",
+			execute:     commandPokedex,
+		},
+	}
+}
 
 func cleanInput(input string) []string {
 	words := strings.Fields(input)
