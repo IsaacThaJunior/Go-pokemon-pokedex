@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"os"
@@ -20,6 +21,35 @@ type config struct {
 	previousLocationURL *string
 	pokeapiClient       *pokeapi.Client
 	pokedex             map[string]pokeapi.PokemonDeets
+}
+
+func (cfg *config) setPokemon(p pokeapi.PokemonDeets) error {
+	cfg.pokedex[p.Name] = p
+	return savePokedexToFile(cfg, "pokedex.json")
+}
+
+// savePokedexToFile saves the current Pokedex to a JSON file.
+// It takes a filename as an argument, and saves the Pokedex
+// to that file. It returns an error if the file cannot be
+// written to.
+func savePokedexToFile(cfg *config, filename string) error {
+	data, err := json.MarshalIndent(cfg.pokedex, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filename, data, 0644)
+}
+
+func loadPokedexFromFile(cfg *config, filename string) error {
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		if os.IsNotExist(err) {
+			cfg.pokedex = make(map[string]pokeapi.PokemonDeets)
+			return nil
+		}
+		return err
+	}
+	return json.Unmarshal(data, &cfg.pokedex)
 }
 
 func getCommands() map[string]cliCommand {
@@ -162,12 +192,17 @@ func commandCatch(cfg *config, name string) error {
 		return err
 	}
 
+	_, ok := cfg.pokedex[pokemon.Name]
+	if ok {
+		return fmt.Errorf("%s is already in your Pokedex and cant be caught again", pokemon.Name)
+	}
+
 	fmt.Printf("Throwing a Pokeball at %v...\n", name)
 
 	chance := rand.Intn(101)
 	if chance > calcDifficulty(pokemon.BaseExperience) {
 		fmt.Printf("Congratulations! You caught %v!\n", pokemon.Name)
-		cfg.pokedex[pokemon.Name] = pokemon
+		cfg.setPokemon(pokemon)
 	} else {
 		fmt.Printf("Oh no! %v escaped!\n", pokemon.Name)
 	}

@@ -8,7 +8,7 @@ import (
 	"github.com/isaathajunior/pokedex/internal/pokeapi"
 )
 
-
+const pokedexFile = "pokedex.json"
 
 func main() {
 	rl, err := readline.NewEx(&readline.Config{
@@ -26,7 +26,10 @@ func main() {
 			10*time.Second,
 			1*time.Hour,
 		),
-		pokedex: make(map[string]pokeapi.PokemonDeets),
+	}
+	err = loadPokedexFromFile(cfg, pokedexFile)
+	if err != nil {
+		fmt.Println("Error loading Pokedex:", err)
 	}
 
 	for {
