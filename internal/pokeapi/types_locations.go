@@ -303,3 +303,8 @@ type PokemonDeets struct {
 		} `json:"abilities"`
 	} `json:"past_abilities"`
 }
+
+type Battle struct {
+	Player *PokemonDeets
+	Enemy  *PokemonDeets
+}

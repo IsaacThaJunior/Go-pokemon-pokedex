@@ -13,7 +13,7 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	execute     func(*config, string) error
+	execute     func(*config, []string) error
 }
 
 type config struct {
@@ -21,6 +21,7 @@ type config struct {
 	previousLocationURL *string
 	pokeapiClient       *pokeapi.Client
 	pokedex             map[string]pokeapi.PokemonDeets
+	battleStruct        *pokeapi.Battle
 }
 
 func (cfg *config) setPokemon(p pokeapi.PokemonDeets) error {
@@ -90,13 +91,19 @@ func getCommands() map[string]cliCommand {
 		"inspect": {
 			name:        "inspect",
 			description: "Prints the name, height, stats and type of the Pokemon",
-			execute:     commandExec,
+			execute:     commandInspect,
 		},
 
 		"pokedex": {
 			name:        "pokedex",
 			description: "Lists all the Pokemon you've caught so far",
 			execute:     commandPokedex,
+		},
+
+		"battle": {
+			name:        "battle",
+			description: "Pits two Pokemons against each other",
+			execute:     commandBattle,
 		},
 	}
 }
@@ -111,13 +118,13 @@ func cleanInput(input string) []string {
 	return result
 }
 
-func commandExit(cfg *config, name string) error {
+func commandExit(cfg *config, args []string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(cfg *config, name string) error {
+func commandHelp(cfg *config, args []string) error {
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")
 
@@ -127,7 +134,7 @@ func commandHelp(cfg *config, name string) error {
 	return nil
 }
 
-func commandMap(cfg *config, name string) error {
+func commandMap(cfg *config, args []string) error {
 	locationRes, err := cfg.pokeapiClient.ListLocation(cfg.nextLocationURL)
 	if err != nil {
 		return err
@@ -142,7 +149,7 @@ func commandMap(cfg *config, name string) error {
 	return nil
 }
 
-func commandMapb(cfg *config, name string) error {
+func commandMapb(cfg *config, args []string) error {
 	if cfg.previousLocationURL == nil {
 		fmt.Println("you're on the first page")
 		return nil
@@ -163,7 +170,11 @@ func commandMapb(cfg *config, name string) error {
 	return nil
 }
 
-func commandExplore(cfg *config, name string) error {
+func commandExplore(cfg *config, args []string) error {
+	var name string
+	if len(args) > 1 {
+		name = args[1]
+	}
 	if name == "" {
 		return fmt.Errorf("location name is required")
 	}
@@ -181,8 +192,11 @@ func commandExplore(cfg *config, name string) error {
 	return nil
 }
 
-func commandCatch(cfg *config, name string) error {
-
+func commandCatch(cfg *config, args []string) error {
+	var name string
+	if len(args) > 1 {
+		name = args[1]
+	}
 	if name == "" {
 		return fmt.Errorf("pokemon name is required")
 	}
@@ -219,7 +233,11 @@ func calcDifficulty(baseXp int) int {
 	return difficulty
 }
 
-func commandExec(cfg *config, name string) error {
+func commandInspect(cfg *config, args []string) error {
+	var name string
+	if len(args) > 1 {
+		name = args[1]
+	}
 	if name == "" {
 		return fmt.Errorf("pokemon name is required")
 	}
@@ -244,7 +262,7 @@ func commandExec(cfg *config, name string) error {
 	return nil
 }
 
-func commandPokedex(cfg *config, name string) error {
+func commandPokedex(cfg *config, args []string) error {
 
 	if len(cfg.pokedex) == 0 {
 		fmt.Println("You haven't caught any Pokemon yet.")
@@ -255,5 +273,38 @@ func commandPokedex(cfg *config, name string) error {
 
 		fmt.Println("- " + pokemon.Name)
 	}
+	return nil
+}
+
+func commandBattle(cfg *config, args []string) error {
+	// Get Pokemons names from user input
+	// Call the battle funcs
+	var firstPokemonName string
+	var secondPokemonName string
+
+	if len(args) <= 2 {
+		return fmt.Errorf("To run a battle, you must pass the names of 2 Pokemons")
+	}
+	firstPokemonName = args[1]
+	secondPokemonName = args[2]
+
+	// Check that names are in Pokedex
+	firstPokemon, exists := cfg.pokedex[firstPokemonName]
+	if !exists {
+		return fmt.Errorf("You havent yet caught %s and so cant battle with it", firstPokemonName)
+	}
+	secondPokemon, exists := cfg.pokedex[secondPokemonName]
+	if !exists {
+		return fmt.Errorf("You havent yet caught %s and so cant battle with it", secondPokemonName)
+	}
+
+	cfg.pokemonBattle(firstPokemon, secondPokemon)
+
+	return nil
+}
+
+func (c *config) pokemonBattle(pokeOne, pokeTwo pokeapi.PokemonDeets) error {
+	c.battleStruct.Enemy = &pokeOne
+	fmt.Println(pokeOne.Name, pokeTwo.Name)
 	return nil
 }

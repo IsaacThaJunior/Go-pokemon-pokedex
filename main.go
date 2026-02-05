@@ -46,11 +46,8 @@ func main() {
 		if command, ok := getCommands()[userText[0]]; !ok {
 			fmt.Println("Unknown command:", userText)
 		} else {
-			var arg string
-			if len(userText) > 1 {
-				arg = userText[1]
-			}
-			err := command.execute(cfg, arg)
+			
+			err := command.execute(cfg, userText)
 			if err != nil {
 				fmt.Println(err)
 			}
