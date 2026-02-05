@@ -1,11 +1,10 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
-	"os"
 	"time"
 
+	"github.com/chzyer/readline"
 	"github.com/isaathajunior/pokedex/internal/pokeapi"
 )
 
@@ -72,8 +71,16 @@ func getCommands() map[string]cliCommand {
 }
 
 func main() {
-	// This is a placeholder for the main function.
-	scanner := bufio.NewScanner(os.Stdin)
+	rl, err := readline.NewEx(&readline.Config{
+		Prompt:          "Pokedex > ",
+		InterruptPrompt: "^C",
+	})
+
+	if err != nil {
+		panic(err)
+	}
+	defer rl.Close()
+
 	cfg := &config{
 		pokeapiClient: pokeapi.NewClient(
 			10*time.Second,
@@ -83,25 +90,28 @@ func main() {
 	}
 
 	for {
-		fmt.Print("Pokedex > ")
-		scanned := scanner.Scan()
-
-		if scanned {
-			userText := cleanInput(scanner.Text())
-
-			if command, ok := getCommands()[userText[0]]; !ok {
-				fmt.Println("Unknown command:", userText)
-			} else {
-				var arg string
-				if len(userText) > 1 {
-					arg = userText[1]
-				}
-				err := command.execute(cfg, arg)
-				if err != nil {
-					fmt.Println(err)
-				}
-			}
-
+		line, err := rl.Readline()
+		if err != nil { // io.EOF
+			fmt.Println("Exiting Pokedex...")
+			break
 		}
+		userText := cleanInput(line)
+		if len(userText) == 0 {
+			continue
+		}
+
+		if command, ok := getCommands()[userText[0]]; !ok {
+			fmt.Println("Unknown command:", userText)
+		} else {
+			var arg string
+			if len(userText) > 1 {
+				arg = userText[1]
+			}
+			err := command.execute(cfg, arg)
+			if err != nil {
+				fmt.Println(err)
+			}
+		}
+
 	}
 }
