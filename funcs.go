@@ -16,14 +16,7 @@ type cliCommand struct {
 	execute     func(*config, []string) error
 }
 
-type config struct {
-	nextLocationURL     *string
-	previousLocationURL *string
-	pokeapiClient       *pokeapi.Client
-	pokedex             map[string]pokeapi.PokemonDeets
-	battleStruct        *pokeapi.Battle
-	fightStats          map[string]int
-}
+
 
 func (cfg *config) setPokemon(p pokeapi.PokemonDeets) error {
 	cfg.pokedex[p.Name] = p

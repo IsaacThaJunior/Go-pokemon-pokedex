@@ -8,6 +8,15 @@ import (
 	"github.com/isaathajunior/pokedex/internal/pokeapi"
 )
 
+type config struct {
+	nextLocationURL     *string
+	previousLocationURL *string
+	pokeapiClient       *pokeapi.Client
+	pokedex             map[string]pokeapi.PokemonDeets
+	battleStruct        *pokeapi.Battle
+	fightStats          map[string]int
+}
+
 const pokedexFile = "pokedex.json"
 
 func main() {
